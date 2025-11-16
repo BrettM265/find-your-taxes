@@ -1,5 +1,5 @@
-import Image from "next/image";
-
+import React from "react";
+import TaxCalculator from "../components/renderapidata";
 
 export default function Home() {
   return (
@@ -11,14 +11,15 @@ export default function Home() {
           </h1>
           <h5>Yipee!!</h5>
           </div>
-          <p className="text-lg m-6">First let's Find out your Income</p>
-          <button></button>
-          <p className="text-lg m-6">If you're having trouble thinking of different businesses you want to check. I've integrated ChatGPT's AI into the next page. Feel free to ask it for suggestions!</p>
-          <button className="animate-bounce rounded-full p-4 bg-teal-400 ">Click To Continue</button>
+          <TaxCalculator />
       </main>
     </div>
   );
 }
+
+
+// Don’t forget to include the fetchTaxCalculation function from above, e.g. in same file or imported.
+
 
 /* This App is going to do the following:
 
