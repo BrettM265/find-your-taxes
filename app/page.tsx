@@ -9,7 +9,6 @@ export default function Home() {
           <h1 className="text-center font-bold text-gray-900 dark:text-white sm:text-left sm:text-4xl mt-8 mb-8">
             Let's Find Your Taxes!
           </h1>
-          <h5>Yipee!!</h5>
           </div>
           <TaxCalculator />
       </main>

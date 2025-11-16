@@ -1,7 +1,6 @@
 "use client";
-
-import { fetchTaxCalculation } from "../components/taxapi";
-import { useState, useEffect } from "react";
+import StateSelect from "../components/selectstate";
+import { useState } from "react";
 
 type TaxResult = {
   country: string;
@@ -10,13 +9,12 @@ type TaxResult = {
   taxable_income: number;
   federal_taxes_owed: number;
   total_taxes_owed: number;
-  income_after_tax: number;
   // … include other fields you want from the API response
 };
 
 export default function TaxCalculator() {
-  const [income, setIncome] = useState<number>(100000);
-  const [region, setRegion] = useState<string>("CA");
+  const [income, setIncome] = useState<number>(120000);
+  const [region, setRegion] = useState<string>("TX");
   const [filingStatus, setFilingStatus] = useState<string>("single");
   const [result, setResult] = useState<TaxResult | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
@@ -29,13 +27,8 @@ export default function TaxCalculator() {
       setResult(null);
 
       const res = await fetch(
-        `https://api.api-ninjas.com/v1/taxes?income=${income}&state=${region}&filing_status=${filingStatus}`,
-        {
-          headers: {
-            "X-Api-Key": process.env.NEXT_PUBLIC_API_NINJAS_KEY,
-          },
-        }
-      );
+      `/api/tax?income=${income}&region=${region}&filing_status=${filingStatus}`
+    );
 
       if (!res.ok) {
         throw new Error(`API error: ${res.status}`);
@@ -49,7 +42,6 @@ export default function TaxCalculator() {
       setLoading(false);
     }
   };
-
   return (
   <div className="max-w-xl mx-auto mt-10 p-6 bg-white shadow-lg rounded-xl border border-gray-200">
     <h2 className="text-2xl font-semibold text-gray-800 mb-6 text-center">
@@ -60,24 +52,22 @@ export default function TaxCalculator() {
       <label className="block">
         <span className="text-gray-700 font-medium">Income</span>
         <input
-          type="number"
-          value={income}
-          onChange={(e) => setIncome(Number(e.target.value))}
-          className="mt-1 w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none"
-          placeholder="Enter yearly income"
+            type="text"
+            inputMode="numeric"
+            min={0}
+            value={income}
+            onChange={(e) => {
+                const value = e.target.value;
+                if (value === "" || /^\d+$/.test(value)) {
+                  setIncome(value === "" ? 0 : Number(value));
+                }
+              }}
+              className="mt-1 w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none"
+              placeholder="Enter yearly income"
         />
       </label>
-
-      <label className="block">
-        <span className="text-gray-700 font-medium">Region (State)</span>
-        <input
-          type="text"
-          value={region}
-          onChange={(e) => setRegion(e.target.value)}
-          className="mt-1 w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none"
-          placeholder="e.g. CA, TX, NY"
-        />
-      </label>
+      
+      <StateSelect region={region} setRegion={setRegion} />
 
       <label className="block">
         <span className="text-gray-700 font-medium">Filing Status</span>
